@@ -1,0 +1,12 @@
+# .env real con secretos: no se versiona. El .env vacío del repo se agregó UNA vez con
+# "git add -f .env" (para Portainer); no volver a agregarlo si tiene valores cargados.
+.env
+# Claves locales (nunca en el repo ni en el paquete de desarrollo)
+.secretos/
+# Paquetes de desarrollo generados por generar_paquete_dev.cmd
+playa-d-descarga-dev-*.zip
+*.zip
+node_modules/
+app/dist/
+*.log
+.DS_Store

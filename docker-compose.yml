@@ -1,0 +1,55 @@
+# Desarrollo local (Docker Desktop): app + su propio PostgreSQL con datos de prueba.
+# No depende de nginx ni de redes externas. Uso: levantar_entorno.cmd (o docker compose up --build -d).
+# Para producción se usa docker-compose-prod.yml (Portainer), no este archivo.
+name: playa-d-descarga-dev
+
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    container_name: playa-d-descarga-dev-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-playad}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-playad-local}"
+      POSTGRES_DB: "${POSTGRES_DB:-playad}"
+    ports:
+      - "${POSTGRES_PUBLIC_PORT:-5797}:5432"   # para conectarse con un cliente SQL
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  playa-d-descarga:
+    build:
+      context: .
+      target: dev
+    container_name: playa-d-descarga-dev
+    restart: unless-stopped
+    ports:
+      - "${PLAYA_D_PUBLIC_PORT:-8797}:8797"
+    volumes:
+      - ./app:/opt/lesa/app          # el código se edita en vivo, sin rebuildear la imagen
+      - /opt/lesa/app/node_modules   # tapa un node_modules de Windows, si alguien hizo npm install en ./app
+    environment:
+      ENVIRONMENT: "development"
+      BASE_PATH: ""
+      DEV_USER_EMAIL: "${DEV_USER_EMAIL:-dev@laemilia.com.ar}"
+      ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
+      ROL_POR_DEFECTO: "${ROL_POR_DEFECTO:-consulta}"
+      DB_HOST: "postgres"
+      DB_PORT: "5432"
+      DB_USER: "${POSTGRES_USER:-playad}"
+      DB_PASSWORD: "${POSTGRES_PASSWORD:-playad-local}"
+      DB_NAME: "${POSTGRES_DB:-playad}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+    mem_limit: 768m   # Vite en modo desarrollo; en producción alcanza con 256m
+    stop_grace_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

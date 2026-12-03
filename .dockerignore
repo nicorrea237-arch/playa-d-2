@@ -1,0 +1,16 @@
+.git
+.gitignore
+.gitattributes
+.env
+.env.*
+.secretos
+.claude
+*.zip
+*.log
+*.cmd
+*.md
+docker-compose*.yml
+**/node_modules
+app/dist
+docs
+herramientas

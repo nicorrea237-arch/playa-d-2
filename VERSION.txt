@@ -1,0 +1,3 @@
+Producto: LESA - Playa D (gestión de contenedores, reach stacker Terex)
+Interfaz: la de Nico (Playa-D-descarga--main, AI Studio) contra la API propia, con roles, validaciones y el plano real de la playa (Propuesta híbrida 5A-5B)
+Servidor: 2026.11.30-r2 (primera adaptación al SPEC Docker La Emilia; reemplaza Google Sheets / Apps Script por PostgreSQL)

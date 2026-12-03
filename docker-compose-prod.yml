@@ -1,0 +1,35 @@
+# Stack de Portainer (docker-dev = rama test, docker-prod = rama main).
+# Sin puertos publicados: nginx llega por la red externa "nginx" y reenvía X-Email.
+# La base es el PostgreSQL del servidor (red externa "postgres"); la base y el usuario se
+# crean a mano antes del primer deploy. Las migraciones corren solas al arrancar (entrypoint.sh).
+# Variables a cargar en la UI del stack: DB_USER, DB_PASSWORD, DB_NAME, ADMIN_EMAILS (obligatorias),
+# BASE_PATH, CACHE_BUST y, opcionales, DB_HOST, DB_PORT, ROL_POR_DEFECTO, LOG_LEVEL.
+services:
+  playa-d-descarga:
+    build:
+      context: .
+      args:
+        CACHE_BUST: "${CACHE_BUST:-1}"
+    pull_policy: build
+    container_name: playa-d-descarga
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: "production"
+      BASE_PATH: "${BASE_PATH:-/playa-d-descarga}"
+      ADMIN_EMAILS: "${ADMIN_EMAILS:?Falta ADMIN_EMAILS (mails de los administradores, separados por coma)}"
+      ROL_POR_DEFECTO: "${ROL_POR_DEFECTO:-consulta}"
+      DB_HOST: "${DB_HOST:-postgres}"
+      DB_PORT: "${DB_PORT:-5432}"
+      DB_USER: "${DB_USER:?Falta DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD:?Falta DB_PASSWORD}"
+      DB_NAME: "${DB_NAME:?Falta DB_NAME}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+    networks: [nginx, postgres]
+    mem_limit: 256m
+    stop_grace_period: 10s
+
+networks:
+  nginx:
+    external: true
+  postgres:
+    external: true
